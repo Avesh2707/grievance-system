@@ -6,26 +6,30 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const path = require("path");
 
-// Load environment variables from .env file
+// Load env
 dotenv.config();
 
+// Create app FIRST ❗
 const app = express();
 
 // ── Middleware ──────────────────────────────
-app.use(cors());                          // Allow cross-origin requests (React frontend)
-app.use(express.json());                  // Parse incoming JSON request bodies
+app.use(cors());
+app.use(express.json());
 
 // ── Routes ─────────────────────────────────
 const authRoutes = require("./routes/auth");
 const grievanceRoutes = require("./routes/grievances");
 
-app.use("/api", authRoutes);              // /api/register, /api/login
-app.use("/api/grievances", grievanceRoutes); // /api/grievances/*
+app.use("/api", authRoutes);
+app.use("/api/grievances", grievanceRoutes);
 
-// ── Root Health Check ───────────────────────
-app.get("/", (req, res) => {
-  res.json({ message: "🎓 Student Grievance Management System API is running!" });
+// ── 🔥 FRONTEND SERVE (IMPORTANT) ───────────
+app.use(express.static(path.join(__dirname, "../frontend/dist")));
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
 });
 
 // ── MongoDB Connection ──────────────────────
@@ -33,9 +37,10 @@ mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
     console.log("✅ MongoDB connected successfully");
+
     const PORT = process.env.PORT || 5000;
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      console.log(`🚀 Server running on port ${PORT}`);
     });
   })
   .catch((err) => {
